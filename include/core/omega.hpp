@@ -1,44 +1,52 @@
 
 #pragma once
 
-#include <Eigen/Dense>
 #include "math/math.hpp"
+
+#include <Eigen/Dense>
 
 namespace msckf::core {
 
 class Omega {
-public:
-    Omega() : omega_(0.0, 0.0, 0.0) {}
+ public:
+  Omega() = default;
 
-    explicit Omega(const Eigen::Vector3d& omega) : omega_(omega) {}
+  explicit Omega(const Eigen::Vector3d& omega);
 
-    static Omega Identity() { return Omega(0.0, 0.0, 0.0); }
+  static Omega identity() { return {0.0, 0.0, 0.0}; }
 
-    Eigen::Matrix4d ohm() const;
+  [[nodiscard]] Eigen::Matrix4d ohm() const;
 
-    void addBias(const Eigen::Vector3d& bias);
+  void addBias(const Eigen::Vector3d& bias);
 
-    double wx() { return omega_.x(); }
-    double wy() { return omega_.y(); }
-    double wz() { return omega_.z(); }
+  [[nodiscard]] double norm() const;
 
-private:
-    Omega(double x, double y, double z) : omega_(x, y, z) {};
-    Eigen::Vector3d omega_;
+  [[nodiscard]] double wx() const { return omega_.x(); }
+  [[nodiscard]] double wy() const { return omega_.y(); }
+  [[nodiscard]] double wz() const { return omega_.z(); }
+
+  [[nodiscard]] Eigen::Vector3d column() const { return omega_; }
+
+ private:
+  Omega(double x, double y, double z) : omega_(x, y, z) {};
+  Eigen::Vector3d omega_ = Eigen::Vector3d::Zero();
 };
 
-
 inline Eigen::Matrix4d Omega::ohm() const {
-    Eigen::Matrix4d M = Eigen::Matrix4d::Zero();
-    M.block<3, 3>(0, 0) = -skew(omega_);
-    M.block<1, 3>(3, 0) = -omega_;
-    M.block<3, 1>(0, 3) = omega_;
+  Eigen::Matrix4d m = Eigen::Matrix4d::Zero();
+  m.block<3, 3>(0, 0) = -math::skew(omega_);
+  m.block<1, 3>(3, 0) = -omega_;
+  m.block<3, 1>(0, 3) = omega_;
 
-    return M;
+  return m;
 }
 
-inline void Omega::addBias(const Eigen::Vector3d bias) {
-    omega_ += bias;
+inline void Omega::addBias(const Eigen::Vector3d& bias) {
+  omega_ += bias;
 }
 
+inline double Omega::norm() const {
+  return omega_.norm();
 }
+
+}  // namespace msckf::core
