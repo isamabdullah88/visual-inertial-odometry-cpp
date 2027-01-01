@@ -16,6 +16,9 @@ add_library(core INTERFACE)
 target_include_directories(core INTERFACE ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_link_libraries(core INTERFACE math)
 
+add_executable(app src/main.cpp)
+target_link_libraries(app PRIVATE core)
+
 include(FetchContent)
 
 FetchContent_Declare(
@@ -25,8 +28,8 @@ FetchContent_Declare(
 FetchContent_MakeAvailable(googletest)
 
 enable_testing()
-add_executable(test_JPL tests/test_JPL.cpp)
-target_link_libraries(test_JPL PRIVATE math GTest::gtest_main)
+add_executable(test_math tests/test_math.cpp)
+target_link_libraries(test_math PRIVATE math GTest::gtest_main)
 
 include(GoogleTest)
-gtest_discover_tests(test_JPL)
+gtest_discover_tests(test_math)
