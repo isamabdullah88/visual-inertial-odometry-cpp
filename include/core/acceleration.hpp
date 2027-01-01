@@ -1,42 +1,42 @@
 
 #pragma once
+#include "quaternion.hpp"
+
 #include <Eigen/Dense>
-#include "math/math.hpp"
-#include "core/quaternion.hpp"
 
 namespace msckf::core {
 
 class Acceleration {
-public:
-    Acceleration() : acc_(0.0, 0.0, 0.0) {}
+ public:
+  Acceleration() = default;
 
-    explicit Acceleration(const Eigen::Vector3d& acc);
+  explicit Acceleration(const Eigen::Vector3d& acc);
 
-    Acceleration getGravity() const;
+  [[nodiscard]] Acceleration getGravityGlobal() const;
 
-    void addBias(const Eigen::Vector3d& bias);
+  void addBias(const Eigen::Vector3d& bias);
 
-    Acceleration acc_Global(const Quaternion& q) const;
+  [[nodiscard]] Acceleration accGlobal(const Quaternion& q) const;
 
-    double ax() { return acc_.x(); }
-    double ay() { return acc_.y(); }
-    double az() { return acc_.z(); }
+  double ax() { return acc_.x(); }
+  double ay() { return acc_.y(); }
+  double az() { return acc_.z(); }
 
-private:
-    Acceleration(double x, double y, double z) : acc_(x, y, z) {};
-    Eigen::Vector3d acc_;
+ private:
+  Acceleration(double x, double y, double z) : acc_(x, y, z) {};
+  Eigen::Vector3d acc_ = Eigen::Vector3d::Zero();
 };
 
-inline Acceleration Acceleration::getGravity() const {
-    return Acceleration(0.0, 0.0, -9.81);
+inline Acceleration Acceleration::getGravityGlobal() const {
+  return {0.0, 0.0, -9.81};
 }
 
-inline void Acceleration::addBias(const Eigen::Vector3d bias) {
-    acc_ += bias;
+inline void Acceleration::addBias(const Eigen::Vector3d& bias) {
+  acc_ += bias;
 }
 
-inline Acceleration Acceleration::acc_Global(const Quaternion& q) const {
-    return q.rotationMatrix().transpose() * acc_ + getGravity().acc_;
+inline Acceleration Acceleration::accGlobal(const Quaternion& q) const {
+  return Acceleration(q.toRotationMatrix().transpose() * acc_ + getGravityGlobal().acc_);
 }
 
-}
+}  // namespace msckf::core
