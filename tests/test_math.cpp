@@ -1,7 +1,7 @@
 
 #include <gtest/gtest.h>
 
-#include "math/JPL_math.hpp"
+#include "math/math.hpp"
 
 TEST(JPLMathTest, SkewMatchesCrossProduct) {
     Eigen::Vector3d a(1.0, -2.5, 3.2);
