@@ -32,20 +32,20 @@ public:
     double w() { return q_.w(); }
 
 private:
-    Quaternion(double x, double y, double z, double w);
+    Quaternion(double x, double y, double z, double w) : q_(x, y, z, w) {};
 
     Eigen::Vector4d q_;
 
 };
 
 inline Quaternion Quaternion::operator*(const Quaternion rhs) const {
-    double x, y, z, w;
-    x = w() * rhs.x() + x() * rhs.w() - y() * rhs.z() + z() * rhs.y();
-    y = w() * rhs.y() + y() * rhs.w() - z() * rhs.x() + x() * rhs.z();
-    z = w() * rhs.z() + z() * rhs.w() - x() * rhs.y() + y() * rhs.x();
-    w = w() * rhs.w() - x() * rhs.x() - y() * rhs.y() - z() * rhs.z();
+    double qx, qy, qz, qw;
+    qx = w() * rhs.x() + x() * rhs.w() - y() * rhs.z() + z() * rhs.y();
+    qy = w() * rhs.y() + y() * rhs.w() - z() * rhs.x() + x() * rhs.z();
+    qz = w() * rhs.z() + z() * rhs.w() - x() * rhs.y() + y() * rhs.x();
+    qw = w() * rhs.w() - x() * rhs.x() - y() * rhs.y() - z() * rhs.z();
 
-    return Quaternion(x, y, z, w);
+    return Quaternion(qx, qy, qz, qw);
 }
 
 inline Quaternion Quaternion::conjugate() const {
